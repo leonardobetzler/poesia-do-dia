@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poesia do Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: primeira página de jornal. Título em fraktur, filetes duplos, manchete do poema, três colunas de debate e um sumário lateral da semana. */
+:root {
+  --paper: #f1eee6;
+  --ink: #141210;
+  --muted: #5b564c;
+  --rule: #141210;
+  --hair: #bdb6a6;
+  --accent: #a31f1a;
+  --accent-ink: #f1eee6;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1a1815;
+    --ink: #ece7da;
+    --muted: #a8a191;
+    --rule: #ece7da;
+    --hair: #4a463e;
+    --accent: #e0645c;
+    --accent-ink: #1a1815;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1a1815;
+  --ink: #ece7da;
+  --muted: #a8a191;
+  --rule: #ece7da;
+  --hair: #4a463e;
+  --accent: #e0645c;
+  --accent-ink: #1a1815;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 16px auto 24px; padding: 18px 22px 40px; border: 4px double var(--rule); }
+@media (max-width: 640px) { .wrap { margin: 8px; padding: 12px 12px 28px; } }
+
+/* Cabeçalho */
+.masthead { text-align: center; padding-bottom: 6px; border-bottom: 4px double var(--rule); }
+.masthead .top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-bottom: 4px; }
+.masthead h1 { font-family: var(--display); font-weight: 800; font-size: clamp(42px, 10.5vw, 96px); line-height: 1; margin: 8px 0 8px; letter-spacing: -.035em; text-transform: uppercase; }
+.dateline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 6px 0; margin-top: 4px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.dateline .nav { display: flex; gap: 6px; }
+.nbtn { font-family: var(--body); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--rule); padding: 4px 12px; cursor: pointer; }
+.nbtn:hover, .nbtn.on { background: var(--ink); color: var(--paper); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Corpo */
+.page { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 0; margin-top: 22px; }
+.lead { padding-right: 28px; border-right: 1px solid var(--rule); }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.lead h2 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 6.4vw, 60px); line-height: 1.02; margin: 0 0 10px; letter-spacing: -.03em; text-wrap: balance; }
+.deck { font-family: var(--body); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 0 0 12px; color: var(--muted); }
+.byline { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); padding: 7px 0; margin: 0 0 16px; }
+.byline b { font-weight: 600; }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; max-width: 520px; }
+.btn { font-family: var(--body); font-weight: 600; font-size: 15px; line-height: 1.2; padding: 11px 12px; cursor: pointer; text-decoration: none; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--paper); }
+.note { margin: 8px 0 0; font-size: 14px; color: var(--muted); min-height: 1.4em; font-style: italic; }
+
+.debate { margin-top: 20px; }
+.debate h3 { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; text-align: center; margin: 0 0 12px; padding: 6px 0; border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols article { padding: 0 16px; border-left: 1px solid var(--hair); }
+.cols article:first-child { padding-left: 0; border-left: 0; }
+.cols article:last-child { padding-right: 0; }
+.cols .n { font-family: var(--display); font-weight: 800; font-size: 44px; line-height: .9; color: var(--accent); float: left; margin: 2px 8px 0 0; }
+.cols p { margin: 0; font-size: 17px; hyphens: auto; }
+
+/* Sumário lateral */
+aside { padding-left: 24px; }
+aside h3 { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 6px; padding: 6px 0; border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); text-align: center; }
+.menu { list-style: none; margin: 0; padding: 0; }
+.menu li { border-bottom: 1px solid var(--hair); }
+.menu button { width: 100%; text-align: left; font: inherit; color: inherit; background: transparent; border: 0; padding: 9px 4px; cursor: pointer; display: block; }
+.menu button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.menu button[aria-current="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.menu .d { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.menu .t { display: block; font-family: var(--display); font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: -.01em; }
+.menu .a { display: block; font-size: 13px; color: var(--muted); }
+.nbtn[hidden] { display: none; }
+.masthead .top .nbtn { padding: 2px 10px; font-size: 12px; }
+
+footer { margin-top: 26px; border-top: 4px double var(--rule); }
+
+.only-mobile { display: none; }
+.scrim { display: none; }
+.close { display: none; }
+@media (max-width: 820px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .lead { padding-right: 0; border-right: 0; }
+  .only-mobile { display: inline-block; }
+  aside {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 20;
+    width: min(86vw, 330px); padding: 16px; overflow-y: auto;
+    background: var(--paper); border-left: 3px double var(--rule);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  aside.open { transform: none; visibility: visible; transition: transform .25s ease; }
+  .scrim.show { display: block; position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.45); }
+  .close { display: block; margin: 0 0 10px auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  aside, aside.open { transition: none; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .btn { font-size: 13px; padding: 10px 8px; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .cols article { padding: 12px 0; border-left: 0; border-top: 1px solid var(--hair); }
+  .cols article:first-child { border-top: 0; padding-top: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="top"><span id="edNum"></span><button class="nbtn" type="button" id="theme">Versão clara</button></div>
+    <h1>Poesia do Dia</h1>
+    <div class="dateline">
+      <span id="dateLabel"></span>
+      <div class="nav" role="group" aria-label="Navegar entre os dias">
+        <button class="nbtn" type="button" id="prev">← Dia anterior</button>
+        <button class="nbtn" type="button" id="today">Hoje</button>
+        <button class="nbtn" type="button" id="next">Dia seguinte →</button>
+        <button class="nbtn only-mobile" type="button" id="openMenu" aria-controls="archive" aria-expanded="false">Edições anteriores</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    <main class="lead" id="lead" aria-live="polite"></main>
+    <aside id="archive" aria-label="Edições anteriores">
+      <button class="nbtn close" type="button" id="closeMenu">Fechar ✕</button>
+      <h3>Edições anteriores</h3>
+      <ul class="menu" id="menu"></ul>
+    </aside>
+  </div>
+
+  <footer id="foot" aria-hidden="true"></footer>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<script>
+/* id = número do texto em arquivopessoa.net/textos/<id>. Cada poema leva três pontos de conversa. */
+var AUTORES = { P: "Fernando Pessoa", C: "Álvaro de Campos", K: "Alberto Caeiro", R: "Ricardo Reis", S: "Bernardo Soares", B: "Olavo Bilac", A: "Álvares de Azevedo", M: "Mário de Andrade", X: "Carlos Drummond de Andrade", L: "Luís de Camões", G: "Bocage", Q: "Antero de Quental", V: "Cesário Verde", N: "Camilo Pessanha", E: "Mário de Sá-Carneiro", F: "Florbela Espanca", H: "Castro Alves", D: "Gonçalves Dias", Z: "Casimiro de Abreu", U: "Cruz e Sousa", J: "Augusto dos Anjos", T: "Machado de Assis", W: "Alphonsus de Guimaraens", O: "Raimundo Correia", Y: "Vicente de Carvalho" };
+var POEMS = [
+ { id: 4234, a: "P", t: "Autopsicografia", o: "Poesias (Ática, 1942)", tema: "poesia e fingimento", p: [
+   "O poeta finge a dor ou a transforma em outra coisa? Fingir, aqui, é mentir ou é criar?",
+   "Quem lê sente a dor do autor ou uma dor que nem tinha? O que isso diz sobre ler poesia?",
+   "O coração aparece como um comboio de corda que entretém a razão. Que ideia de emoção essa imagem sugere?" ] },
+ { id: 4317, a: "P", t: "Poema (a praia e o piano)", o: "Poesias (Ática, 1942) · publicado em 1938", tema: "sentido e paisagem", p: [
+   "Uma cena de praia perfeita e, ainda assim, o desejo de que ela signifique algo. Contemplar basta ou queremos sempre um sentido?",
+   "A praia vira um piano que não toca melodia nenhuma. O que essa imagem diz sobre a beleza sem propósito?",
+   "O fecho é um desejo no condicional. É esperança, ceticismo ou os dois?" ] },
+ { id: 1580, a: "P", t: "Eu", o: "Poesias Inéditas (1919–1930) · 1923", tema: "loucura e memória", p: [
+   "Quem fala se diz louco e guarda a lembrança de uma felicidade que talvez nunca tenha vivido. Vocês já sentiram saudade do que não aconteceu?",
+   "O poema usa rimas alternadas e forma fechada para falar de desordem interior. A forma contraria o tema ou o reforça?",
+   "A imagem final é a de quem não segue a estrada certa. O que impede cada um de seguir o caminho que sabe ser o correto?" ] },
+ { id: 2040, a: "P", t: "Natal", o: "Publicado na revista Contemporânea · 1922", tema: "fé e dúvida", p: [
+   "Um Natal sem sentimentalismo: deuses nascem e morrem e a verdade fica no mesmo lugar. Esse olhar incomoda ou liberta?",
+   "A ciência é cega e a fé é louca, nos dois casos. O poema trata os dois lados com a mesma frieza?",
+   "O conselho final é não procurar nem crer. É lucidez, resignação ou desistência?" ] },
+ { id: 2384, a: "P", t: "Padrão", o: "Mensagem (1934) · 1918", tema: "esforço e limite", p: [
+   "O navegador reconhece que a obra é grande e o homem é pequeno. Como lidar com projetos maiores do que nós?",
+   "O que ele fez fica no padrão; o que falta fazer é com Deus. Onde termina o esforço humano e começa o que não controlamos?",
+   "O poema termina num porto que nunca se alcança. Viver é navegar sem chegar?" ] },
+ { id: 2375, a: "P", t: "O Infante", o: "Mensagem (1934)", tema: "missão", p: [
+   "O poema encadeia vontade divina, sonho humano e obra concreta. Quem, nessa corrente, faz a história?",
+   "O mar, que poderia separar, une os continentes. A globalização já estava no mito dos Descobrimentos?",
+   "O final diz que o império se desfez e que falta cumprir Portugal. De que Portugal o poema está falando?" ] },
+ { id: 193, a: "P", t: "O Infante D. Henrique", o: "Mensagem (1934) · 1928", tema: "poder e solidão", p: [
+   "Em cinco versos, o príncipe aparece num trono de noite e solidão. Que tipo de poder é esse?",
+   "O globo está em suas mãos, mas é um mundo recém-aberto pelo mar. Poder é ver mais longe ou governar o que se vê?",
+   "O que a brevidade do poema ganha ou perde diante de um personagem tão grande?" ] },
+ { id: 100, a: "P", t: "As Ilhas Afortunadas", o: "Mensagem (1934) · 1934", tema: "esperança e sonho", p: [
+   "A voz que vem do som das ondas cala quando alguém tenta escutá-la. A esperança só existe enquanto não a examinamos?",
+   "As ilhas só aparecem a quem dorme, ou quase. Sonhar é condição para esperar?",
+   "O Rei que espera nas ilhas remete ao mito do Encoberto. Por que um povo precisa de um herói que volta?" ] },
+ { id: 2405, a: "P", t: "Mar Português", o: "Mensagem (1934)", tema: "glória e custo", p: [
+   "O poema lembra mães que choraram, filhos que rezaram em vão e noivas que ficaram sem casar. A glória justifica esse custo?",
+   "O poema responde que o preço vale a pena quando a alma tem tamanho para isso. Concordam?",
+   "O Bojador era o cabo que ninguém ousava passar. Qual é o seu cabo Bojador hoje?" ] },
+ { id: 1274, a: "P", t: "Ulisses", o: "Mensagem (1934)", tema: "mito", p: [
+   "Segundo a lenda, Ulisses fundou Lisboa, e o poema abre dizendo que o mito é, ao mesmo tempo, nada e tudo. Por que uma lenda pode importar mais que um fato?",
+   "Ulisses criou o lugar por não ter existido ali. Que paradoxo é esse e o que ele diz sobre os mitos de um povo?",
+   "A vida aparece como metade de nada que morre. Como interpretar essa ideia?" ] },
+ { id: 2273, a: "P", t: "Dorme, que a vida é nada!", o: "Poesias (Ática, 1942) · 1933", tema: "consolo", p: [
+   "O poema soa como uma cantiga de ninar para adultos. É consolo ou fuga?",
+   "Quem achou a estrada, diz o poema, achou-a em confusão. Existe caminho certo ou só caminhos imaginados?",
+   "Ficar sem pensar nem querer é descanso ou renúncia?" ] },
+ { id: 2429, a: "P", t: "Ela canta, pobre ceifeira", o: "Fernando Pessoa · 1915", tema: "consciência e alegria", p: [
+   "Quem fala inveja a alegria inconsciente de quem canta no campo. É melhor ser feliz sem saber ou saber e sofrer?",
+   "O desejo é ter a alegria dela mantendo a própria consciência. Isso é possível?",
+   "A ciência pesa e a vida é breve, diz o poeta. Pensar demais atrapalha o viver?" ] },
+ { id: 277, a: "P", t: "Não sei quantas almas tenho", o: "Novas Poesias Inéditas · 1930", tema: "identidade", p: [
+   "Quem fala se estranha a cada momento. Somos um eu ou vários?",
+   "O eu vira leitor da própria vida e anota na margem o que julgou ter sentido. Como é viver assistindo a si mesmo?",
+   "A pergunta final duvida de quem escreveu a própria vida. Quem é o autor de cada um de nós?" ] },
+ { id: 444, a: "P", t: "Deve chamar-se tristeza", o: "Poesias Inéditas (1919–1930)", tema: "melancolia", p: [
+   "A tristeza nasce de saber que a estrela está longe e que, perto, já não seria a mesma. Desejar é melhor do que ter?",
+   "Como pode haver saudade que não deseja voltar?",
+   "No fim, o poeta deixa escapar o pó das mãos ricas de pó. Aceitar perder é sabedoria ou derrota?" ] },
+ { id: 39, a: "P", t: "Entre o luar e a folhagem", o: "Fernando Pessoa", tema: "mistério", p: [
+   "Um segredo passa entre o luar e as árvores e a alma o segue. O que é esse algo sem lugar nem verdade?",
+   "A saudade é de algo que nunca foi. Dá para ter saudade do que não aconteceu?",
+   "Seguir o segredo é perder-se. Vale a pena se perder atrás do que atrai e dói?" ] },
+ { id: 651, a: "P", t: "Adeus...", o: "Pessoa por Conhecer (Teresa Rita Lopes, 1990)", tema: "despedida", p: [
+   "Um soneto tradicional de despedida num navio. Como ele se compara ao Pessoa mais conhecido?",
+   "O amor aparece como sonho azul e nem a amizade consola. Que lugar tem a saudade antes mesmo da partida?",
+   "O coração arde por dentro como um mártir no gelo. Por que o exagero marca tanto a poesia de juventude?" ] },
+
+ { id: 163, a: "C", t: "Tabacaria", o: "Poemas de Álvaro de Campos", tema: "identidade e fracasso", p: [
+   "Quem fala se declara nada e, no mesmo fôlego, dono de todos os sonhos. Como as duas coisas convivem?",
+   "A tabacaria é a realidade vista de fora e o sonho é a realidade de dentro. Qual pesa mais?",
+   "No final, o dono da tabacaria aparece à porta e o poeta responde. O desfecho reconcilia o poeta com a vida comum ou é só ironia?" ] },
+ { id: 153, a: "C", t: "Lisbon Revisited (1923)", o: "Poemas de Álvaro de Campos", tema: "recusa", p: [
+   "Quem fala recusa conclusões, estética, moral e metafísica. Contra o quê, exatamente, ele se rebela?",
+   "Ele quer ficar sozinho e já disse que já disse. O mau humor esconde dor ou é só pose?",
+   "O céu azul da infância volta como verdade vazia e perfeita. Reencontrar a infância consola ou machuca?" ] },
+ { id: 158, a: "C", t: "Lisbon Revisited (1926)", o: "Poemas de Álvaro de Campos", tema: "inquietação", p: [
+   "O desejo de querer cinquenta coisas ao mesmo tempo, sem saber quais. Vocês já sentiram esse desejo sem objeto?",
+   "Portas abstratas fechadas e sonhos derrotados: o que sobra quando até o sonho cansa?",
+   "Compare com a versão de 1923. A raiva virou cansaço? O que mudou entre os dois poemas?" ] },
+ { id: 2224, a: "C", t: "Poema em Linha Recta", o: "Poemas de Álvaro de Campos", tema: "vergonha e hipocrisia", p: [
+   "Todos os conhecidos são campeões em tudo e o poeta se vê vil e ridículo. Quem exagera aqui: ele ou os outros?",
+   "Ele quer ouvir alguém confessar uma covardia ou uma infâmia. Por que ninguém confessa?",
+   "Que papel têm a imagem pública e a verdade privada na vida de vocês?" ] },
+ { id: 135, a: "C", t: "Ode Marítima", o: "Poemas de Álvaro de Campos (poema longo; vale ler por partes)", tema: "partida e saudade", p: [
+   "O cais como saudade de pedra e a angústia quando o navio se afasta: por que partir dói mesmo quando se quer partir?",
+   "O poeta quer fugir com marinheiros e piratas. Que aventura vocês trocariam pela vida de hoje?",
+   "No meio do poema imenso aparece uma canção da infância, a Bela Infanta. Por que uma memória pequena surge em meio a tanta grandiosidade?" ] },
+ { id: 2459, a: "C", t: "Ode Triunfal", o: "Poemas de Álvaro de Campos", tema: "modernidade", p: [
+   "O poeta canta fábricas, motores e engrenagens como beleza nova. O que na vida moderna merece uma ode?",
+   "Entre as maravilhas ele inclui escândalos, crimes e jornais. Provocação ou retrato honesto?",
+   "Se Campos escrevesse hoje, qual seria o seu canto para a vida moderna: telas, redes, aplicativos?" ] },
+ { id: 2456, a: "C", t: "Opiário", o: "Poemas de Álvaro de Campos", tema: "tédio", p: [
+   "O tédio de quem viu o mundo e achou tudo parecido. Viajar muda alguém?",
+   "Entre a confissão e a ironia, ele reconhece a própria inveja. Esse reconhecimento o salva ou aprofunda o vazio?",
+   "No fundo o que ele busca é fé e calma. O que falta para encontrá-las?" ] },
+ { id: 141, a: "C", t: "A Fernando Pessoa", o: "Poesias de Álvaro de Campos · 1915", tema: "humor", p: [
+   "Um poema bem-humorado sobre o drama O Marinheiro, de Pessoa. Crítica ou provocação entre amigos?",
+   "O heterônimo zomba do próprio criador. Que efeito tem esse jogo?",
+   "O público do teatro parado sente sono. Arte exigente é o mesmo que arte chata?" ] },
+ { id: 553, a: "C", t: "Cruzou por mim, veio ter comigo, numa rua da Baixa", o: "Poemas de Álvaro de Campos", tema: "ironia", p: [
+   "Um gesto de caridade enorme, menos com o dinheiro que realmente importa. Caridade ou vaidade?",
+   "No fim, a piedade vira piedade de si mesmo. Por que é tão fácil sentir pena de nós?",
+   "O poeta debocha dos romancistas russos e da literatura da miséria. Desprezo ou defesa?" ] },
+
+ { id: 1488, a: "K", t: "IX · Sou um guardador de rebanhos", o: "O Guardador de Rebanhos", tema: "pensar com os sentidos", p: [
+   "Pensar com olhos, ouvidos, mãos e pés, e não com ideias. Isso é filosofia ou antifilosofia?",
+   "Deitar-se na erva, sentir o corpo na realidade e saber a verdade. Que verdade é essa?",
+   "Quando foi a última vez que vocês sentiram algo sem precisar interpretá-lo?" ] },
+ { id: 3507, a: "K", t: "X · Olá, guardador de rebanhos", o: "O Guardador de Rebanhos", tema: "o vento só fala do vento", p: [
+   "Um diálogo curto entre o guardador e quem passa. Quem tem razão?",
+   "Segundo o poema, a mentira está em quem escuta e não no vento. Nós projetamos sentidos nas coisas?",
+   "As memórias e saudades que o interlocutor ouve no vento são mentira ou são humanas?" ] },
+ { id: 1469, a: "K", t: "III · Ao entardecer, debruçado pela janela", o: "O Guardador de Rebanhos", tema: "Cesário Verde", p: [
+   "O poeta lê Cesário Verde até os olhos arderem. Que tipo de leitura é essa e o que ele admira no outro?",
+   "Cesário aparece como camponês preso em liberdade na cidade. O que significa estar preso em liberdade?",
+   "A imagem final fala de flores esmagadas em livros. Que tristeza é essa?" ] },
+ { id: 1188, a: "K", t: "XXVIII · Li hoje quase duas páginas", o: "O Guardador de Rebanhos", tema: "natureza", p: [
+   "Falar da alma das pedras e dos rios é falar de si mesmo. Concordam?",
+   "O poema celebra que pedras são só pedras. É defesa da simplicidade ou empobrecimento do olhar?",
+   "O poema conclui que a Natureza não tem interior. Como entender isso?" ] },
+ { id: 3452, a: "K", t: "XXXIX · O mistério das coisas", o: "O Guardador de Rebanhos", tema: "mistério", p: [
+   "O mistério das coisas está em procurá-lo? O que se perde quando se pergunta demais?",
+   "O único sentido oculto das coisas é elas mesmas. Isso empobrece ou liberta?",
+   "Como seria olhar o mundo, por um dia, sem tentar explicá-lo?" ] },
+
+ { id: 602, a: "R", t: "Segue o teu destino", o: "Odes de Ricardo Reis · 1916", tema: "serenidade", p: [
+   "Cuidar do que é seu (plantas, rosas) e deixar o resto de lado. Isso é sabedoria ou alienação?",
+   "Os deuses são deuses porque não se pensam. O que o poema propõe como modelo de vida?",
+   "Ver a vida de longe e nunca interrogá-la. Dá para viver assim hoje?" ] },
+ { id: 3408, a: "R", t: "Mestre, são plácidas", o: "Odes de Ricardo Reis · 1914", tema: "tempo e leveza", p: [
+   "As horas perdidas viram flores numa jarra. Perder tempo pode ser belo?",
+   "O poema pede para aprender com as crianças e com a natureza. O que elas sabem que esquecemos?",
+   "Envelhecer sem remorso de ter vivido. É possível?" ] },
+ { id: 408, a: "R", t: "Cada um cumpre o destino que lhe cumpre", o: "Odes de Ricardo Reis · 1923", tema: "destino", p: [
+   "Como pedras na borda de um canteiro, o Fado nos dispõe. Concordam com essa imagem?",
+   "Nem cumprimos o que desejamos nem desejamos o que cumprimos. Isso é liberdade ou prisão?",
+   "O poema termina aceitando: cumprir o que somos. Aceitar o destino é conformismo?" ] },
+ { id: 309, a: "R", t: "Quanto faças, supremamente faze", o: "Odes de Ricardo Reis · 1932", tema: "excelência e memória", p: [
+   "Faça o que fizer, faça ao máximo. Vale para tudo ou só para o que importa?",
+   "É melhor lembrar muito de pouco do que pouco de muito. Concordam?",
+   "A liberdade de lembrar nos torna donos de nós mesmos?" ] },
+ { id: 763, a: "R", t: "IV · Não consentem os deuses mais que a vida", o: "Odes de Ricardo Reis · 1914", tema: "limite", p: [
+   "O poema recusa o que nos eleva a píncaros que não duram. Ambição é perda de tempo?",
+   "A ciência de aceitar: aceitar é aprender ou desistir?",
+   "Durar como vidros, transparentes e mornos ao sol. Que vida é essa?" ] },
+ { id: 2729, a: "R", t: "XVIII · Saudoso já deste Verão que vejo", o: "Odes de Ricardo Reis", tema: "saudade antecipada", p: [
+   "Sentir saudade do Verão enquanto ele ainda acontece. Por que antecipamos a perda?",
+   "As lágrimas de agora são pelas flores que se perderão. Isso estraga o presente ou o intensifica?",
+   "Colher a rosa porque a sorte manda. Carpe diem ou fatalismo?" ] },
+ { id: 593, a: "R", t: "Felizes, cujos corpos sob as árvores", o: "Odes de Ricardo Reis · 1916", tema: "morte", p: [
+   "Os mortos são felizes porque já não sofrem sol nem lua. Consolo ou desabafo?",
+   "O pastor que passa pisa a sombra de um deus imperfeito sem saber. O que ele não vê?",
+   "A beleza eterna só existiria se a vida fosse sempre a vida. O que isso diz sobre o que a vida de fato é?" ] },
+ { id: 756, a: "R", t: "XX · Cuidas, ínvio, que cumpres", o: "Odes de Ricardo Reis", tema: "trabalho e herança", p: [
+   "Quem junta feixes de lenha para onde não tem fogo. Que trabalho inútil vocês reconhecem?",
+   "Melhor deixar o exemplo do que riquezas. Concordam?",
+   "O poema leva a morte como barco escuro num rio, sem drama. Como ele trata a morte com serenidade?" ] },
+ { id: 3414, a: "R", t: "IX · Coroai-me de rosas [1]", o: "Odes de Ricardo Reis · 1914", tema: "brevidade", p: [
+   "Pede-se uma coroa de rosas que se apagam cedo. Por que escolher o efêmero?",
+   "Versos curtíssimos: como o ritmo reforça o tema?",
+   "O poema se resolve num basta. É contentamento ou resignação?" ] },
+ { id: 3511, a: "R", t: "Coroai-me de rosas [2]", o: "Odes de Ricardo Reis · 1914", tema: "variantes", p: [
+   "Esta versão pede para ter a hora nas mãos de modo pagão e leve. Como seria viver assim hoje?",
+   "Compare com a versão [1]: o que muda quando a coroa ganha hera e a ideia de rosas que se apagam sai do poema?",
+   "Pessoa reescreveu o mesmo poema várias vezes. Qual versão funciona melhor para vocês?" ] },
+ { id: 2299, a: "R", t: "Coroai-me de rosas! [3]", o: "Poemas de Ricardo Reis (ed. crítica, 1994) · 1914", tema: "variantes", p: [
+   "Aqui o pedido é que a vida inteira seja feita desta hora breve. Dá para viver uma vida inteira num instante?",
+   "Compare as três versões. Qual delas é a mais intensa?",
+   "O que a existência de três versões revela sobre o processo de criação?" ] },
+ { id: 750, a: "R", t: "II · As rosas amo dos jardins de Adónis", o: "Odes de Ricardo Reis", tema: "um dia só", p: [
+   "As rosas de Adónis vivem um dia e acabam antes de o sol terminar o curso. Por que a brevidade as faz mais belas?",
+   "O poema propõe viver a vida como um dia só. O que mudaria nas suas escolhas?",
+   "Lídia é a destinatária de muitas odes de Reis. Que papel tem uma interlocutora imaginária?" ] },
+ { id: 1823, a: "R", t: "Vivem em nós inúmeros", o: "Ricardo Reis", tema: "multiplicidade", p: [
+   "Sou apenas o lugar onde se sente ou pensa. Quem somos nós, então?",
+   "Compare com Não sei quantas almas tenho: duas vozes, um mesmo tema?",
+   "O poema termina com o eu calando os outros para falar. Quem decide quem fala?" ] },
+
+ { id: 2560, a: "S", t: "Cruz na porta da tabacaria!", o: "Bernardo Soares (Fernando Pessoa)", tema: "luto na cidade", p: [
+   "A morte de alguém que se via todo dia muda a cidade inteira. Que pessoas comuns funcionam como pontos de referência na sua vida?",
+   "O mesmo verso volta ao fim de cada estrofe. O que a repetição faz com o sentimento?",
+   "Leia junto com Tabacaria, de Campos: o que cada poema diz sobre o dono da loja?" ] }
+];
+
+/* Intercala os autores para que dias seguidos tragam vozes diferentes. */
+(function () {
+  var order = ["P", "C", "K", "R", "S"], groups = {}, out = [], any = true;
+  order.forEach(function (k) { groups[k] = POEMS.filter(function (x) { return x.a === k; }); });
+  while (any) {
+    any = false;
+    order.forEach(function (k) { if (groups[k].length) { out.push(groups[k].shift()); any = true; } });
+  }
+  POEMS = out;
+})();
+
+/* Autores adicionados em 18/11/2026. u = endereço do poema na Wikisource (domínio público). */
+var WS = "https://pt.wikisource.org/wiki/";
+var NEW_POEMS = [
+ { u: WS + "Profiss%C3%A3o_de_F%C3%A9", a: "B", t: "Profissão de Fé", o: "Poesias (1902) · Panóplias", tema: "arte como ofício", p: [
+   "O poeta compara o ato de escrever ao trabalho do ourives que lapida o ouro. Poesia é inspiração ou artesanato?",
+   "Ele quer versos sem defeito, lapidados até ficarem cristalinos. Perfeição formal esfria ou aquece a emoção?",
+   "O poema é um manifesto do Parnasianismo, que valorizava a forma acima de tudo. O que o poeta deixa de fora ao fazer essa escolha?" ] },
+ { u: WS + "Via_L%C3%A1ctea", a: "B", t: "Via Láctea", o: "Poesias (1902)", tema: "amor e estrelas", p: [
+   "A série abre com um sonho: a amada sobe uma escada de estrelas e anjos tocam harpas. Por que o amor aparece como algo celeste?",
+   "No segundo soneto, quem fala promete contar à amada todo o sofrimento do passado. Contar o que doeu aproxima ou afasta?",
+   "Esta é uma sequência de sonetos, não um poema só. Leiam dois ou três e escolham qual resume melhor a ideia de amor que Bilac constrói." ] },
+ { u: WS + "Nel_Mezzo_Del_Camin...", a: "B", t: "Nel Mezzo Del Camin...", o: "Poesias (1902) · Sarças de Fogo", tema: "despedida", p: [
+   "Duas pessoas cansadas se encontram no meio do caminho, andam juntas por anos e, um dia, uma segue sozinha. O poema trata a separação com mágoa ou com aceitação?",
+   "O título remete ao início da Divina Comédia, de Dante, sobre estar no meio do caminho da vida. Por que Bilac escolhe essa referência?",
+   "Quem fala fica parado, vendo o vulto da outra pessoa desaparecer na curva. O que é mais difícil, partir ou ficar?" ] },
+ { u: WS + "Lendo_a_Il%C3%ADada", a: "B", t: "Lendo a Ilíada", o: "Poesias (1902) · Panóplias", tema: "amor e guerra", p: [
+   "O soneto resume a Ilíada em imagens de batalha, mas diz que o amor é o que acende a guerra. Concordam com essa leitura?",
+   "Páris e Helena aparecem no fecho. O poema culpa o amor ou o romantiza?",
+   "Bilac condensa um épico de milhares de versos em catorze. O que se ganha e o que se perde ao resumir uma obra assim?" ] },
+ { u: WS + "Crep%C3%BAsculo_na_Mata", a: "B", t: "Crepúsculo na Mata", o: "Tarde (1919)", tema: "natureza e desejo", p: [
+   "O poema descreve uma floresta no fim da tarde, cheia de sons e de vida, como se tudo vibrasse de desejo. Que sensações ele desperta em vocês?",
+   "A lista de bichos e ruídos funciona quase como música. Como o som das palavras reforça a cena?",
+   "No final, a agitação cai de repente e resta um beijo na mata escura. Por que um poema tão barulhento termina em silêncio?" ] },
+ { u: WS + "Cantilena", a: "B", t: "Cantilena", o: "Tarde (1919)", tema: "esperança e juventude", p: [
+   "Quando as estrelas surgem, a esperança surge; quando elas tremem de frio, a esperança também treme. A esperança depende do cenário?",
+   "O sonho aparece cansado, de asas fracas. Quando um sonho cansa, ele morre ou só descansa?",
+   "O fecho lamenta que o delírio da juventude não se repete. O que vocês fariam diferente aos vinte anos?" ] },
+ { u: WS + "Caos", a: "B", t: "Caos", o: "Tarde (1919)", tema: "mundo interior", p: [
+   "Quem fala ouve dentro de si cidades submersas e almas sepultadas. Como é guardar uma multidão dentro de si?",
+   "A agitação interna vira procissão, motim, festa e luto. Que emoções vocês misturam sem conseguir separar?",
+   "O poema termina falando de esperança e do povo. É um poema íntimo ou coletivo?" ] },
+ { u: WS + "Os_Rios", a: "B", t: "Os Rios", o: "Tarde (1919)", tema: "saudade e pressa", p: [
+   "Os rios querem voltar à nascente, mas só conseguem correr para a foz. É uma imagem do tempo?",
+   "O poeta diz que os rios sofrem de pressa e de lembrança ao mesmo tempo. Como convivem esses dois sentimentos?",
+   "No fecho, os rios representam quem vive de esperança e quem morre de saudade. Qual dos dois vocês são mais?" ] },
+ { u: WS + "P%C3%A1tria_(Olavo_Bilac)", a: "B", t: "Pátria", o: "Olavo Bilac", tema: "terra e identidade", p: [
+   "O poeta se vê como a seiva que corre dentro da árvore da pátria e se espalha em cada galho. Amar a pátria como parte do próprio corpo é bonito ou perigoso?",
+   "Ele diz que sofreria mesmo depois de morto se a pátria fosse ferida. Qual é o limite desse amor?",
+   "O que mudou, desde que o poema foi escrito, na ideia de pátria?" ] },
+ { u: WS + "Em_uma_tarde_de_outono", a: "B", t: "Em uma Tarde de Outono", o: "Olavo Bilac", tema: "ausência", p: [
+   "Diante do mar, num dia de outono, quem fala lembra de um navio que chegou, encantou e partiu. O navio é uma pessoa?",
+   "O poema fala de viuvez, velhice e desconforto logo no início. Como o clima da estação ajuda a contar a perda?",
+   "A pergunta ao navio é por que veio, se ia partir tão cedo. Vale a pena viver algo breve?" ] },
+ { u: WS + "Pantum", a: "B", t: "Pantum", o: "Olavo Bilac", tema: "forma e repetição", p: [
+   "No pantum, versos de uma estrofe voltam na seguinte, como uma roda. O que a repetição faz com a lembrança?",
+   "O cenário é um fim de tarde calmo, com a passagem de alguém. O que essa passagem muda na paisagem?",
+   "Uma forma tão rígida para um sentimento tão suave. Isso combina ou contrasta?" ] },
+
+ { u: WS + "Meu_sonho_(%C3%81lvares_de_Azevedo)", a: "A", t: "Meu sonho", o: "Lira dos Vinte Anos", tema: "fantasma do desejo", p: [
+   "Um diálogo entre um cavaleiro angustiado e um fantasma que se apresenta como o seu sonho. Quem é esse fantasma?",
+   "O fantasma se diz esperança, febre e delírio que vão matar o cavaleiro. O sonho que alimenta pode destruir?",
+   "O poema tem ritmo de balada, com cavalgada e mistério. Como isso reforça o clima gótico do Romantismo?" ] },
+ { u: WS + "Amor_(%C3%81lvares_de_Azevedo)", a: "A", t: "Amor", o: "Lira dos Vinte Anos", tema: "entrega", p: [
+   "Quem fala convida a amada a viver o amor sem reservas, de corpo e alma, numa noite bonita. Isso é paixão ou ingenuidade?",
+   "O poema abre com uma epígrafe de Victor Hugo sobre a morte ser bela. Por que amor e morte andam juntos entre os românticos?",
+   "Quase tudo no poema é desejo, e o verbo querer se repete muitas vezes. O que isso revela sobre quem fala?" ] },
+ { u: WS + "Saudades_(%C3%81lvares_de_Azevedo)", a: "A", t: "Saudades", o: "Lira dos Vinte Anos", tema: "juventude perdida", p: [
+   "Aos vinte anos, quem fala sente que gastou a juventude em dor e esquecimento. É possível ser velho aos vinte?",
+   "A epígrafe, em inglês, fala em morrer jovem. De onde vem esse fascínio romântico pela morte precoce?",
+   "Os poucos momentos de amor aparecem como as únicas horas realmente vividas. O que faz uma lembrança ficar tão forte?" ] },
+ { u: WS + "Ideias_%C3%ADntimas", a: "A", t: "Ideias íntimas", o: "Lira dos Vinte Anos", tema: "imaginação e tédio", p: [
+   "O poeta enche o salão de figuras e cenas e, logo depois, lamenta ter vinte anos sem ter provado o amor. O que significa imaginar tanto e viver tão pouco?",
+   "O poema está marcado como fragmento. Um poema incompleto perde força ou ganha?",
+   "Cavalo que voa, dominó roxo, bêbado sobre um barril: o desfile é estranho e vivo. Que mundo interior isso revela?" ] },
+ { u: WS + "Anima_mea_(%C3%81lvares_de_Azevedo)", a: "A", t: "Anima mea", o: "Lira dos Vinte Anos", tema: "refúgio na natureza", p: [
+   "A flor fecha as folhas sob o sol forte e procura o frescor da grama; o poeta faz o mesmo na sombra da floresta. De que ele se esconde?",
+   "Anjos aparecem para amparar a fronte do poeta que descansa. É consolo religioso ou imaginação?",
+   "O título, em latim, quer dizer minha alma. O que o poema diz sobre a alma de quem escreve?" ] },
+ { u: WS + "Um_cad%C3%A1ver_de_poeta", a: "A", t: "Um cadáver de poeta", o: "Lira dos Vinte Anos", tema: "morte do artista", p: [
+   "O poema fala de um poeta que toca a lira até as cordas se romperem, uma a uma. Por que a arte aparece ligada ao fim?",
+   "A epígrafe pede que a terra seja leve sobre o morto. Que imagem de morte isso passa?",
+   "Álvares de Azevedo morreu aos vinte anos. Muda a leitura do poema saber disso?" ] },
+ { u: WS + "Na_minha_terra", a: "A", t: "Na minha terra", o: "Lira dos Vinte Anos", tema: "origem", p: [
+   "O poema abre dizendo que nenhuma praia do sul é mais bela do que a da sua terra. Dá para amar um lugar sem compará-lo com outros?",
+   "Perfume eterno e céu sempre azul: a terra é descrita quase como um paraíso. Idealizar a origem ajuda ou distorce?",
+   "Que três imagens vocês escolheriam para descrever a terra de vocês?" ] },
+
+ { u: WS + "Ha_uma_Gota_de_Sangue_em_Cada_Poema/Epital%C3%A2mio", a: "M", t: "Epitalâmio", o: "Há uma Gota de Sangue em Cada Poema (1917)", tema: "afeto e ferida", p: [
+   "De manhã, num jardim de hospital, um homem ferido caminha apoiado numa mulher saudável. A cena é terna ou triste?",
+   "Epitalâmio é um canto de casamento. Por que o poeta dá esse título a uma cena de hospital?",
+   "Em 1917, Mário de Andrade ainda estava longe do modernismo de 1922. O que já se vê do poeta que ele seria?" ] },
+ { u: WS + "Ha_uma_Gota_de_Sangue_em_Cada_Poema/Primavera", a: "M", t: "Primavera", o: "Há uma Gota de Sangue em Cada Poema (1917)", tema: "natureza e guerra", p: [
+   "Algo arruinado pela guerra, que parece um canhão, é coberto de neve e depois de flores. A natureza apaga a guerra ou só a esconde?",
+   "O poema chama a primavera de santa e fala de um sorriso de jasmim. Esse tom é de ironia ou de esperança?",
+   "O livro é de 1917, em plena Primeira Guerra. Como a guerra entra num poema sobre as estações?" ] },
+ { u: WS + "Ha_uma_Gota_de_Sangue_em_Cada_Poema/Inverno", a: "M", t: "Inverno", o: "Há uma Gota de Sangue em Cada Poema (1917)", tema: "paisagem e ameaça", p: [
+   "O vento reza como um canto de igreja sobre a neve. Como o som constrói o clima do poema?",
+   "Os pinheiros curvados parecem pontos de interrogação lançados no espaço. Que pergunta eles fazem?",
+   "No final, um reflexo de baioneta aparece entre os troncos. Como essa imagem muda a leitura da paisagem?" ] },
+ { u: WS + "P%C3%A1gina:Paulicea_desvairada_(1922).pdf/72", a: "M", t: "Ode ao Burguês", o: "Paulicéia Desvairada (1922) · página 72 do original", tema: "provocação modernista", p: [
+   "O poeta insulta o burguês, o conforto, as tradições e a vida regular. Quem é o burguês de hoje?",
+   "Entre os insultos aparece uma cena doméstica: uma filha pede um colar de aniversário e o dinheiro está curto. Que crítica está embutida aí?",
+   "A Semana de Arte Moderna foi em 1922, o mesmo ano do livro. Como esse tom de provocação mudou a poesia brasileira?" ] },
+ { u: WS + "Losango_C%C3%A1qui", a: "M", t: "Losango Cáqui", o: "Losango Cáqui (1926)", tema: "diário em verso", p: [
+   "No prefácio, Mário diz que o livro é um diário de três meses, com sensações e brincadeiras. Diário e poesia se misturam bem?",
+   "Em outro trecho, ele fala de cartas escritas à máquina, que igualam os sentimentos de todos com a mesma letra. A tecnologia iguala ou liberta?",
+   "O autor diz que está feliz e que passa bem. Por que um modernista faz questão de dizer isso?" ] }
+];
+
+/* Autores adicionados em 18/11/2026 (2ª rodada). u = busca na Wikisource pelo título (domínio público); links diretos serão conferidos depois. */
+var WSS = function (q) { return "https://pt.wikisource.org/w/index.php?search=" + encodeURIComponent(q); };
+var NEW_POEMS2 = [
+ { u: WSS("Amor é fogo que arde sem se ver Camões"), a: "L", t: "Amor é fogo que arde sem se ver", o: "Rimas · soneto", tema: "paradoxos do amor", p: [
+   "O soneto define o amor por contradições seguidas. Por que o amor parece só caber em paradoxos?",
+   "Ele fala de dor que não se sente e de contentamento descontente. Dá para sofrer e desejar o sofrimento ao mesmo tempo?",
+   "É um dos poemas mais citados em língua portuguesa há mais de 400 anos. O que o faz atravessar tanto tempo?" ] },
+ { u: WSS("Sete anos de pastor Jacó servia Camões"), a: "L", t: "Sete anos de pastor Jacó servia", o: "Rimas · soneto", tema: "amor e espera", p: [
+   "O poema retoma a história bíblica de Jacó, que serve sete anos por Raquel e recebe a irmã dela. Esperar muito garante merecer?",
+   "O poeta se compara a Jacó e diz que serviria ainda mais por sua amada. Amor é medido em sacrifício?",
+   "A história de Jacó entra como alegoria de uma paixão pessoal. Usar um relato antigo ajuda ou esconde a emoção de quem escreve?" ] },
+ { u: WSS("Mudam-se os tempos, mudam-se as vontades Camões"), a: "L", t: "Mudam-se os tempos, mudam-se as vontades", o: "Rimas · soneto", tema: "mudança", p: [
+   "O soneto diz que o mundo muda sempre, e o poeta também. Mudar é perder ou é a única constância?",
+   "Há uma tristeza específica: a mudança nunca traz de volta o que foi. Vocês concordam que a saudade é o preço de ter vivido?",
+   "Camões mistura a mudança do mundo com a do próprio eu. Quando foi a última vez que vocês perceberam que não eram mais a mesma pessoa?" ] },
+ { u: WSS("Alma minha gentil, que te partiste Camões"), a: "L", t: "Alma minha gentil, que te partiste", o: "Rimas · soneto", tema: "luto e reencontro", p: [
+   "O poeta fala com a amada morta e pede que ela se lembre dele no céu. Como se escreve para quem já não pode responder?",
+   "Ele pede que ela peça a Deus que o leve também, e logo. O desejo de reencontro consola ou aprisiona no luto?",
+   "A tradição associa o poema à jovem Dinamene, perdida no mar. Faz diferença conhecer a história por trás para ler o poema?" ] },
+ { u: WSS("Magro, de olhos azuis, carão moreno Bocage"), a: "G", t: "Magro, de olhos azuis, carão moreno", o: "Sonetos · autorretrato", tema: "autorretrato com humor", p: [
+   "Bocage faz o próprio retrato sem poupar defeitos. Rir de si mesmo é humildade ou vaidade disfarçada?",
+   "O poeta diz que é livre, ou que tenta ser, e sem lisonjas. O que muda quando se descreve sem vestir máscara?",
+   "Como vocês fariam o próprio autorretrato em 14 versos?" ] },
+ { u: WSS("Já Bocage não sou Bocage soneto"), a: "G", t: "Já Bocage não sou!", o: "Sonetos", tema: "identidade e decadência", p: [
+   "O poeta diz que já não é quem foi. Um nome sobrevive à pessoa que o carregava?",
+   "Há humor e melancolia lado a lado. Dá para brincar com o próprio fim sem perder a gravidade?",
+   "Bocage ficou famoso por improvisos e sátiras. O que o poema sugere sobre quem passa a vida fazendo graça?" ] },
+ { u: WSS("Mais luz Antero de Quental soneto"), a: "Q", t: "Mais luz", o: "Sonetos", tema: "busca de verdade", p: [
+   "O título lembra as últimas palavras atribuídas a Goethe. Pedir mais luz é pedir fé, conhecimento ou consolo?",
+   "Antero oscila entre dúvida e esperança, como boa parte de sua obra. Qual das duas vence no poema?",
+   "O soneto é curto e denso. O que a forma fixa obriga o poeta a deixar de fora?" ] },
+ { u: WSS("Na mão de Deus Antero de Quental soneto"), a: "Q", t: "Na mão de Deus", o: "Sonetos · 1884", tema: "entrega e descanso", p: [
+   "Depois de tanta inquietação, o poeta se entrega à mão de Deus. É rendição ou alívio?",
+   "O descanso vem de aceitar que não se controla tudo. Quando a entrega é sabedoria e quando é desistência?",
+   "Antero era um poeta de dúvidas e de militância social. Como este poema conversa com essa biografia?" ] },
+ { u: WSS("Tormento do Ideal Antero de Quental soneto"), a: "Q", t: "Tormento do Ideal", o: "Sonetos", tema: "ideal e frustração", p: [
+   "O ideal aparece como algo que atormenta, não como algo que realiza. Ter um sonho grande demais é uma bênção ou uma condenação?",
+   "O poema sugere que o desejo só se renova quando não é satisfeito. Vocês sentem isso com seus próprios objetivos?",
+   "Há quem veja nele um traço do pessimismo do século XIX. O que no poema ainda soa atual?" ] },
+ { u: WSS("Num bairro moderno Cesário Verde"), a: "V", t: "Num bairro moderno", o: "O Livro de Cesário Verde", tema: "cidade e olhar", p: [
+   "O poeta passeia por uma Lisboa em obras e se detém numa vendedora de hortaliças. Por que ela chama mais atenção do que os prédios novos?",
+   "Cesário descreve com cores e objetos concretos, quase como um pintor. O que a precisão do olhar dá ao poema que a emoção direta não daria?",
+   "Há contraste entre o campo que a vendedora traz e a cidade moderna. A modernidade apaga o que é humano ou só o desloca?" ] },
+ { u: WSS("Imagens que passais pela retina Camilo Pessanha"), a: "N", t: "Imagens que passais pela retina", o: "Clepsidra", tema: "memória e fugacidade", p: [
+   "O poeta fala de imagens que passam e se perdem, como filmes na retina. O que a memória guarda e o que deixa ir?",
+   "A poesia de Pessanha é sugestiva, de poucas palavras e muita atmosfera. Vocês preferem um poema que explica ou um que sugere?",
+   "Clepsidra, o título do livro, é o relógio de água. Que relação o poema tem com o passar do tempo?" ] },
+ { u: "https://www.citador.pt/poemas/quasi-mario-de-sacarneiro", a: "E", t: "Quase", o: "Indícios de Oiro · 1913", tema: "o quase e a frustração", p: [
+   "O poema repete a ideia de quase ter sido, quase ter chegado. O quase dói mais do que o fracasso inteiro?",
+   "Há a imagem de quem ficou à beira de algo grande e não atravessou. O que costuma ficar entre querer e conseguir?",
+   "Sá-Carneiro foi amigo de Pessoa e fundador do Orpheu. O que há em comum e de diferente entre os dois?" ] },
+ { u: WSS("Amar! Florbela Espanca"), a: "F", t: "Amar!", o: "Charneca em Flor", tema: "amor sem medida", p: [
+   "O poema é um convite a amar sem medida, mesmo sabendo que passa. Vale amar sabendo do fim?",
+   "A voz é a de uma mulher que declara o próprio desejo. O que isso significava na Portugal da década de 1920?",
+   "Há alegria e fatalismo juntos. Qual dos dois fica mais forte depois de ler?" ] },
+ { u: WSS("Ser poeta Florbela Espanca"), a: "F", t: "Ser poeta", o: "Charneca em Flor", tema: "o que é ser poeta", p: [
+   "Florbela define o poeta como alguém maior, que condensa o mundo. Ser poeta é um dom ou uma condição de sofrimento?",
+   "A definição é cheia de imagens grandiosas. Há exagero ou verdade nessa elevação do poeta?",
+   "Comparem com Autopsicografia, de Pessoa. Duas ideias de poeta, qual convence mais?" ] },
+ { u: WSS("Fanatismo Florbela Espanca"), a: "F", t: "Fanatismo", o: "Livro de Mágoas", tema: "devoção amorosa", p: [
+   "O eu poético vive só para a pessoa amada, como num culto. Devoção total é amor ou perda de si?",
+   "O título sugere fé cega. Quando o amor deixa de ser escolha e vira fanatismo?",
+   "O poema é um soneto de ritmo firme. A forma controlada dá contraste ou força ao tom exaltado?" ] },
+ { u: WSS("Adormecida Castro Alves"), a: "H", t: "Adormecida", o: "Espumas Flutuantes", tema: "desejo e contemplação", p: [
+   "O poeta observa uma jovem adormecida. Contemplar quem dorme é ternura ou invasão?",
+   "Castro Alves é mais lembrado pela poesia social, mas aqui aparece o lírico. Os dois lados se explicam?",
+   "A cena é sensual e delicada ao mesmo tempo. Como o poema evita ser vulgar?" ] },
+ { u: WSS("Boa-noite Castro Alves Espumas Flutuantes"), a: "H", t: "Boa-Noite", o: "Espumas Flutuantes", tema: "despedida amorosa", p: [
+   "O poema é uma despedida de noite, entre dois que se amam. O que torna uma despedida banal tão poética?",
+   "Há musicalidade forte, quase de canção. Como o ritmo muda a emoção do poema?",
+   "O Romantismo exaltava o sentimento. Esse tom ainda funciona hoje ou parece distante?" ] },
+ { u: WSS("Canção do Exílio Gonçalves Dias"), a: "D", t: "Canção do Exílio", o: "Primeiros Cantos · 1843", tema: "saudade da pátria", p: [
+   "Escrito em Coimbra, longe do Brasil, o poema lista o que a terra tem e o exílio não. Saudade é lembrança ou idealização?",
+   "É um dos poemas brasileiros mais parodiados. Por que tantos autores voltaram a ele?",
+   "A forma é simples e o ritmo, de canção. Vocês fariam hoje uma canção do exílio? De onde?" ] },
+ { u: WSS("Se se morre de amor Gonçalves Dias"), a: "D", t: "Se se morre de amor!", o: "Últimos Cantos", tema: "amor e morte", p: [
+   "O poema pergunta se alguém morre de amor e responde que sim, por experiência. Dá para morrer de amor ou é só figura de linguagem?",
+   "A voz relata a própria paixão como algo que consome. Onde fica o limite entre amar e se perder?",
+   "É um poema romântico clássico. O que ele diz do amor que ainda reconhecemos?" ] },
+ { u: WSS("Leito de folhas verdes Gonçalves Dias"), a: "D", t: "Leito de Folhas Verdes", o: "Últimos Cantos", tema: "espera e natureza", p: [
+   "Uma voz espera o amado numa noite que avança, e a natureza vai entrando no poema. Como a paisagem acompanha o estado de espírito?",
+   "O poema trabalha a espera, que vira angústia. Esperar alguém é um ato de confiança ou de ansiedade?",
+   "Gonçalves Dias une tema indígena e sentimento romântico. Isso funciona ou soa idealizado?" ] },
+ { u: WSS("Seus olhos Gonçalves Dias"), a: "D", t: "Seus Olhos", o: "Primeiros Cantos", tema: "o olhar amado", p: [
+   "O poeta descreve o poder dos olhos da amada. Por que o olhar é o grande tema da poesia amorosa?",
+   "As imagens são de sentimentos intensos e contraditórios. Um olhar pode dizer mais que uma frase?",
+   "Em uma frase, como vocês descreveriam o olhar de alguém querido sem usar clichês?" ] },
+ { u: WSS("Meus oito anos Casimiro de Abreu"), a: "Z", t: "Meus Oito Anos", o: "As Primaveras · 1859", tema: "infância e saudade", p: [
+   "O poeta lembra a infância como tempo de inocência e de aurora. A infância lembrada é mesmo como foi?",
+   "O poema é uma das canções mais populares da poesia brasileira. O que o faz tão fácil de decorar e de sentir?",
+   "Cada um tem um tempo que chama de oito anos. Qual é o seu, e o que ele tinha?" ] },
+ { u: WSS("Amor e medo Casimiro de Abreu"), a: "Z", t: "Amor e Medo", o: "As Primaveras", tema: "timidez amorosa", p: [
+   "O poema trata de quem quer declarar amor e tem medo. Por que revelar o que se sente assusta tanto?",
+   "O eu lírico alterna ousadia e recuo. Dá para dizer qual domina no fim?",
+   "Casimiro é um romântico de emoção direta. Vocês acham essa simplicidade uma força ou limite?" ] },
+ { u: WSS("Acrobata da dor Cruz e Sousa"), a: "U", t: "Acrobata da Dor", o: "Broquéis", tema: "dor e disfarce", p: [
+   "O poeta pede que o palhaço ria apesar do sofrimento. Rir pode ser uma forma de resistir à dor?",
+   "A imagem do acrobata sugere equilíbrio no fio da vida. Quando o sofrimento vira espetáculo?",
+   "Cruz e Sousa, poeta negro e simbolista, viveu a discriminação. Isso muda a leitura do poema?" ] },
+ { u: WSS("Vida obscura Cruz e Sousa"), a: "U", t: "Vida Obscura", o: "Broquéis", tema: "dor invisível", p: [
+   "O poema fala de alguém cuja dor ninguém viu. Que sofrimentos à nossa volta passam despercebidos?",
+   "As imagens são escuras e intensas, típicas do Simbolismo. A linguagem opaca aproxima ou afasta do sentimento?",
+   "Escrever sobre a própria invisibilidade é um modo de se tornar visível?" ] },
+ { u: WSS("Cárcere das almas Cruz e Sousa"), a: "U", t: "Cárcere das Almas", o: "Broquéis", tema: "alma prisioneira", p: [
+   "A alma é descrita como presa, mesmo quando o corpo está livre. Do que as nossas almas estão prisioneiras?",
+   "O poema pergunta quem ouve esses gemidos. A poesia pode ser um jeito de dar voz ao que está preso?",
+   "O Simbolismo gostava do místico e do sombrio. Esse clima funciona hoje?" ] },
+ { u: WSS("Versos íntimos Augusto dos Anjos"), a: "J", t: "Versos Íntimos", o: "Eu · 1912", tema: "desilusão e solidão", p: [
+   "O poeta anuncia que ninguém viu o enterro das suas ilusões. O que se perde sem que ninguém perceba?",
+   "O poema acaba num conselho sobre confiar só na própria solidão. É sabedoria ou amargura?",
+   "A linguagem mistura vocabulário científico e emoção crua. Isso torna o poema mais frio ou mais chocante?" ] },
+ { u: WSS("Psicologia de um vencido Augusto dos Anjos"), a: "J", t: "Psicologia de um Vencido", o: "Eu", tema: "ciência e fracasso", p: [
+   "O eu se descreve com termos de química e biologia, filho da matéria. O que muda quando o sofrimento é explicado como natureza?",
+   "O título fala de um vencido que já nasce derrotado. Acreditar no fracasso inevitável é realismo ou desistência?",
+   "Augusto dos Anjos usou palavras raras e científicas na poesia. O poema ganha ou perde com isso?" ] },
+ { u: WSS("O morcego Augusto dos Anjos"), a: "J", t: "O Morcego", o: "Eu", tema: "consciência e angústia", p: [
+   "Um morcego entra no quarto à noite e vira símbolo de remorso. O que representa para vocês uma presença que não se consegue expulsar?",
+   "O poema é construído como pequena cena de terror. Terror e poesia combinam?",
+   "O animal é mais assustador por ser real ou por ser o que o poeta projeta nele?" ] },
+ { u: WSS("Círculo vicioso Machado de Assis"), a: "T", t: "Círculo Vicioso", o: "Ocidentais", tema: "inveja e insatisfação", p: [
+   "Cada ser do poema inveja o que está acima dele, num ciclo sem fim. Por que desejamos o que o outro tem?",
+   "O poema funciona como uma pequena fábula. Machado, mais conhecido pela prosa, mostra o mesmo olhar irônico?",
+   "O desfecho fecha o círculo e não oferece saída. Existe um jeito de sair do ciclo da comparação?" ] },
+ { u: WSS("A Carolina Machado de Assis"), a: "T", t: "A Carolina", o: "Relíquias de Casa Velha", tema: "luto e companheirismo", p: [
+   "Escrito depois da morte de Carolina, esposa do autor, o poema é uma despedida. Como se escreve o luto sem exagero?",
+   "A linguagem é contida, longe do Romantismo exagerado. A sobriedade deixa a dor mais ou menos forte?",
+   "Machado é lembrado pela ironia, mas aqui há ternura. O que isso revela dele?" ] },
+ { u: "https://www.algumapoesia.com.br/poesia/poesianet074.htm", a: "W", t: "Ismália", o: "Pulvis", tema: "loucura e desejo de céu", p: [
+   "Ismália se afasta da realidade, atraída pela lua. O que o poema diz da fronteira entre loucura e sonho?",
+   "A cena da torre é visual e musical. O ritmo repetitivo conduz a algo inevitável?",
+   "O Simbolismo trata o místico como parte da vida. Como o poema une o desejo de céu e a queda?" ] },
+ { u: WSS("A Catedral Alphonsus de Guimaraens"), a: "W", t: "A Catedral", o: "Kyriale", tema: "misticismo e luz", p: [
+   "A catedral surge entre brumas como visão de fé. O que torna um lugar sagrado: a arquitetura ou o olhar de quem entra?",
+   "As imagens são religiosas, mas a tristeza é humana. A fé do poema é de consolo ou de saudade?",
+   "Alphonsus viveu em Mariana, cidade de igrejas. O ambiente aparece na poesia?" ] },
+ { u: WSS("As pombas Raimundo Correia"), a: "O", t: "As Pombas", o: "Sinfonias", tema: "ilusões que partem", p: [
+   "As pombas saem do pombal ao amanhecer, mas não voltam todas. O poema compara isso às ilusões da juventude. Vocês concordam?",
+   "É um soneto parnasiano, de forma perfeita. Quanto a forma ajuda a emoção?",
+   "O poema sugere que o que sai não volta igual. O que já foi embora na vida de vocês e não retornou?" ] },
+ { u: WSS("Mal secreto Raimundo Correia"), a: "O", t: "Mal Secreto", o: "Sinfonias", tema: "dor escondida", p: [
+   "Quem sorri pode estar sofrendo. O poema diz que, se víssemos a dor escondida, teríamos mais compaixão. Será?",
+   "Hoje todos mostram uma vida feliz nas redes. O poema ganhou outro sentido?",
+   "O soneto vai aos poucos revelando a ideia. Que papel tem o suspense em um poema tão curto?" ] },
+ { u: WSS("Banzo Raimundo Correia"), a: "O", t: "Banzo", o: "Sinfonias", tema: "saudade e escravidão", p: [
+   "O poema retrata a saudade de um africano escravizado, o banzo. Como a poesia da época tratou, ou ignorou, a escravidão?",
+   "A natureza tropical aparece em contraste com a visão da terra de origem. A paisagem acolhe ou aprisiona?",
+   "É um poema de um autor branco sobre a dor de um africano. Isso importa para a leitura?" ] },
+ { u: WSS("Velho tema Vicente de Carvalho"), a: "Y", t: "Velho Tema", o: "Poemas e Canções", tema: "esperança e vida", p: [
+   "O poema diz que a esperança é o que disfarça o peso de viver. Esperança é ilusão útil ou força real?",
+   "O título admite que o tema é antigo. O que o poema acrescenta a algo tão dito?",
+   "Dá para viver sem esperança? O que a substitui quando falta?" ] },
+ { u: WSS("Pequenino morto Vicente de Carvalho"), a: "Y", t: "Pequenino Morto", o: "Poemas e Canções", tema: "luto de uma criança", p: [
+   "O poema trata da morte de uma criança com delicadeza. Como a poesia fala da perda mais difícil sem cair no excesso?",
+   "A linguagem é simples e a emoção, contida. A simplicidade comove mais que a grandiloquência?",
+   "Vicente de Carvalho é chamado de poeta do mar e da saudade. Como este poema conversa com esses temas?" ] }
+];
+
+/* Drummond adicionado em 09/12/2026 (links no Citador; pontos de debate originais). */
+var NEW_POEMS3 = [
+ { u: "https://www.citador.pt/poemas/para-sempre-carlos-drummond-de-andrade", a: "X", t: "Para Sempre", o: "Lição de Coisas · Carlos Drummond de Andrade", tema: "maternidade e perda", p: [
+   "A mãe pode ser eterna apenas na memória dos filhos?",
+   "O poema imagina o que o poeta faria se fosse Deus. Esse desejo consola ou só aumenta a saudade?",
+   "O que muda na relação com a mãe quando o filho envelhece?" ] },
+ { u: "https://www.citador.pt/poemas/as-sem-razoes-do-amor-carlos-drummond-de-andrade", a: "X", t: "As Sem Razões do Amor", o: "O Corpo · Carlos Drummond de Andrade", tema: "amor sem explicação", p: [
+   "Amar sem motivos é uma virtude ou um risco?",
+   "Um amor que não se explica pode ser justo com quem é amado?",
+   "O que muda numa relação quando deixamos de exigir razões para o afeto?" ] },
+ { u: "https://www.citador.pt/poemas/ainda-que-mal-carlos-drummond-de-andrade", a: "X", t: "Ainda que Mal", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "amor e desgaste", p: [
+   "Até que ponto amar justifica aguentar o desgaste da relação?",
+   "Amor e sofrimento são inseparáveis, ou isso é uma ideia romântica?",
+   "Quem ama mais tende a se ferir mais?" ] },
+ { u: "https://www.citador.pt/poemas/o-tempo-passa-nao-passa-carlos-drummond-de-andrade", a: "X", t: "O Tempo Passa? Não Passa", o: "Amar se Aprende Amando · Carlos Drummond de Andrade", tema: "amor e tempo", p: [
+   "O amor pode realmente vencer o tempo?",
+   "Quando o tempo parece não passar, o que estamos preservando?",
+   "Celebrar um aniversário pode ser um recomeço?" ] },
+ { u: "https://www.citador.pt/poemas/ausencia-carlos-drummond-de-andrade", a: "X", t: "Ausência", o: "O Corpo · Carlos Drummond de Andrade", tema: "ausência como presença", p: [
+   "Uma ausência pode ser sentida como presença?",
+   "Quando deixamos de lamentar a falta de alguém?",
+   "O que torna alguém impossível de ser roubado de nós?" ] },
+ { u: "https://www.citador.pt/poemas/irmao-irmaos-carlos-drummond-de-andrade", a: "X", t: "Irmão, Irmãos", o: "Boitempo · Carlos Drummond de Andrade", tema: "irmãos e distância", p: [
+   "Ser irmão aproxima as pessoas ou acaba afastando?",
+   "Dividir a mesma casa dá direito a conhecer toda a intimidade de alguém?",
+   "Sentimos mais saudade dos irmãos depois de crescer ou durante a convivência?" ] },
+ { u: "https://www.citador.pt/poemas/viver-carlos-drummond-de-andrade", a: "X", t: "Viver", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "dúvida e esperança", p: [
+   "Se você bate a uma porta e ninguém responde, ainda vale insistir?",
+   "A esperança depende de certezas ou pode nascer da dúvida?",
+   "Há coisas que a vida nunca alcança, ou só ainda não as alcançamos?" ] },
+ { u: "https://www.citador.pt/poemas/o-amor-bate-na-porta-carlos-drummond-de-andrade", a: "X", t: "O Amor Bate na Porta", o: "Brejo das Almas · Carlos Drummond de Andrade", tema: "amor, ironia e desordem", p: [
+   "O amor é sempre acaso, ou também podemos escolhê-lo?",
+   "Por que o humor e a dor aparecem tantas vezes juntos quando falamos de amor?",
+   "O amor desarruma a vida ou nos ensina a organizá-la melhor?" ] },
+ { u: "https://www.citador.pt/poemas/o-novo-homem-carlos-drummond-de-andrade", a: "X", t: "O Novo Homem", o: "Versiprosa · Carlos Drummond de Andrade", tema: "ciência e afeto", p: [
+   "Uma vida planejada em laboratório seria preferível a uma vida cheia de imperfeições?",
+   "Que papel têm o amor e a família na formação da identidade?",
+   "Até que ponto o progresso científico deve ser limitado por valores humanos?" ] },
+ { u: "https://www.citador.pt/poemas/poema-da-necessidade-carlos-drummond-de-andrade", a: "X", t: "Poema da Necessidade", o: "Sentimento do Mundo · Carlos Drummond de Andrade", tema: "o que é necessário", p: [
+   "O que é, para você, realmente necessário na vida?",
+   "As obrigações sociais nos impedem de viver com autenticidade?",
+   "A ironia ajuda a levar a sério o que parece absurdo?" ] },
+ { u: "https://www.citador.pt/poemas/quero-carlos-drummond-de-andrade", a: "X", t: "Quero", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "pedir amor", p: [
+   "Uma declaração de amor repetida perde valor ou reforça a confiança?",
+   "Precisamos ouvir \"eu te amo\" para acreditar que somos amados?",
+   "Até que ponto as palavras conseguem provar um sentimento?" ] },
+ { u: "https://www.citador.pt/poemas/a-palavra-magica-carlos-drummond-de-andrade", a: "X", t: "A Palavra Mágica", o: "Discurso da Primavera · Carlos Drummond de Andrade", tema: "a busca da palavra", p: [
+   "Que palavra você procuraria se pudesse encontrar apenas uma para a vida inteira?",
+   "A busca tem mais valor do que o que se encontra no fim?",
+   "Uma procura constante revela tanto sobre a pessoa quanto a resposta final?" ] },
+ { u: "https://www.citador.pt/poemas/balada-do-amor-atraves-das-idades-carlos-drummond-de-andrade", a: "X", t: "Balada do Amor através das Idades", o: "Alguma Poesia · Carlos Drummond de Andrade", tema: "amor e história", p: [
+   "Que épocas da história o poema retrata melhor, na sua opinião?",
+   "O final feliz no presente torna a história mais ou menos irônica?",
+   "O amor muda com o tempo, ou as pessoas se repetem nele?" ] },
+ { u: "https://www.citador.pt/poemas/o-constante-dialogo-carlos-drummond-de-andrade", a: "X", t: "O Constante Diálogo", o: "Discurso da Primavera · Carlos Drummond de Andrade", tema: "tipos de diálogo", p: [
+   "Com quem conversamos mais: com os outros ou conosco mesmos?",
+   "Há situações em que o silêncio comunica mais que qualquer palavra?",
+   "Conversar com o que não responde, como a natureza ou a memória, ainda é dialogar?" ] },
+ { u: "https://www.citador.pt/poemas/o-amor-antigo-carlos-drummond-de-andrade", a: "X", t: "O Amor Antigo", o: "Amar se Aprende Amando · Carlos Drummond de Andrade", tema: "amor e maturidade", p: [
+   "Um amor pode crescer sem ser alimentado?",
+   "Envelhecer torna um amor mais forte ou só mais frágil?",
+   "Vale a pena amar sem esperar nada em troca?" ] },
+ { u: "https://www.citador.pt/poemas/toada-do-amor-carlos-drummond-de-andrade", a: "X", t: "Toada do Amor", o: "Alguma Poesia · Carlos Drummond de Andrade", tema: "brigas e reconciliações", p: [
+   "O amor precisa de conflito para ser verdadeiro?",
+   "Perdoar é sempre o caminho certo numa relação?",
+   "Vale a pena viver um amor cheio de altos e baixos?" ] },
+ { u: "https://www.citador.pt/poemas/certas-palavras-carlos-drummond-de-andrade", a: "X", t: "Certas Palavras", o: "Boitempo · Carlos Drummond de Andrade", tema: "palavras proibidas", p: [
+   "Quem decide quais palavras são proibidas?",
+   "A infância precisa de segredos que os adultos não entendem?",
+   "Falar do que é proibido pode ser uma forma de liberdade?" ] },
+ { u: "https://www.citador.pt/poemas/vespera-carlos-drummond-de-andrade", a: "X", t: "Véspera", o: "A Vida Passada a Limpo · Carlos Drummond de Andrade", tema: "amor sedutor", p: [
+   "O amor aparece aqui como sedutor ou como manipulador? A imagem parece realista?",
+   "Por que o poeta pede ao amor que poupe os namorados?",
+   "A ironia aproxima ou afasta o leitor da experiência amorosa?" ] },
+ { u: "https://www.citador.pt/poemas/igualdesigual-carlos-drummond-de-andrade", a: "X", t: "Igual-Desigual", o: "A Paixão Medida · Carlos Drummond de Andrade", tema: "o que nos faz únicos", p: [
+   "A repetição de histórias e formatos no cinema e na literatura diverte ou cansa você?",
+   "Se tantas coisas parecem iguais, o que torna você diferente das outras pessoas?",
+   "A padronização da cultura nos torna mais parecidos do que gostaríamos de admitir?" ] },
+ { u: "https://www.citador.pt/poemas/familia-carlos-drummond-de-andrade", a: "X", t: "Família", o: "Alguma Poesia · Carlos Drummond de Andrade", tema: "trabalho invisível da casa", p: [
+   "Quem cuida de tudo na sua casa, e esse trabalho é reconhecido?",
+   "A felicidade de uma família depende do esforço silencioso de alguém?",
+   "Pequenas esperanças, como a sorte na loteria, ajudam a suportar a dureza do dia a dia?" ] },
+ { u: "https://www.citador.pt/poemas/essas-coisas-carlos-drummond-de-andrade", a: "X", t: "Essas Coisas", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "dor e idade", p: [
+   "Existe uma idade certa para sofrer?",
+   "Envelhecer nos torna menos sensíveis ou só mais resignados?",
+   "A calma da maturidade é uma conquista ou uma forma de desistir de sentir?" ] },
+ { u: "https://www.citador.pt/poemas/sociedade-carlos-drummond-de-andrade", a: "X", t: "Sociedade", o: "Alguma Poesia · Carlos Drummond de Andrade", tema: "hipocrisia das cortesias", p: [
+   "Somos sinceros quando recebemos visitas?",
+   "Retribuir um convite é obrigação ou escolha?",
+   "A cortesia educada esconde sempre hipocrisia?" ] },
+ { u: "https://www.citador.pt/poemas/desperdicio-carlos-drummond-de-andrade", a: "X", t: "Desperdício", o: "Viola de Bolso · Carlos Drummond de Andrade", tema: "solidão", p: [
+   "Estar só pode ser um desperdício, ou é uma escolha legítima?",
+   "Valorizamos mais aquilo que sabemos que vamos perder?",
+   "Quando a solidão deixa de ser companhia e passa a ser castigo?" ] },
+ { u: "https://www.citador.pt/poemas/falta-pouco-carlos-drummond-de-andrade", a: "X", t: "Falta Pouco", o: "A Falta que Ama · Carlos Drummond de Andrade", tema: "fim sem estrondo", p: [
+   "Se o mundo acabasse sem barulho, que rotina você sentiria mais falta?",
+   "Por que a ideia de ausência atravessa o poema do começo ao fim?",
+   "A resignação do poeta parece serena ou triste?" ] },
+ { u: "https://www.citador.pt/poemas/o-procurador-do-amor-carlos-drummond-de-andrade", a: "X", t: "O Procurador do Amor", o: "Brejo das Almas · Carlos Drummond de Andrade", tema: "desejo na cidade", p: [
+   "O desejo do sujeito poético é por pessoas concretas ou por algo inalcançável?",
+   "O humor do poema suaviza a frustração ou a torna mais dolorosa?",
+   "Por que o eu se apresenta como procurador do amor e não como amante?" ] },
+ { u: "https://www.citador.pt/poemas/historiador-carlos-drummond-de-andrade", a: "X", t: "Historiador", o: "A Paixão Medida · Carlos Drummond de Andrade", tema: "memória incômoda", p: [
+   "A memória deve guardar só os feitos gloriosos ou também o que incomoda?",
+   "Quem decide o que merece ser lembrado pela história?",
+   "Um historiador inconveniente presta um serviço à sociedade ou é só teimoso?" ] },
+ { u: "https://www.citador.pt/poemas/amor-e-seu-tempo-carlos-drummond-de-andrade", a: "X", t: "Amor e Seu Tempo", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "amor tardio", p: [
+   "O amor só amadurece com a idade, ou também floresce na juventude?",
+   "O que significa aprender a amar depois de já ter vivido muita coisa?",
+   "Vale arriscar tudo por um amor tardio, ou a segurança da vida construída pesa mais?" ] },
+ { u: "https://www.citador.pt/poemas/inquerito-carlos-drummond-de-andrade", a: "X", t: "Inquérito", o: "A Vida Passada a Limpo · Carlos Drummond de Andrade", tema: "perguntas ao mundo", p: [
+   "Se a natureza soubesse algo sobre nós, o que você gostaria que ela revelasse?",
+   "O silêncio pode ser mais revelador do que uma confissão?",
+   "Vale mais buscar respostas fora de nós ou olhar para dentro?" ] },
+ { u: "https://www.citador.pt/poemas/os-velhos-carlos-drummond-de-andrade", a: "X", t: "Os Velhos", o: "Boitempo · Carlos Drummond de Andrade", tema: "velhice e invisibilidade", p: [
+   "Envelhecer é algo que se herda ou que se escolhe?",
+   "Quem são os invisíveis da nossa cidade, e por que raramente os notamos?",
+   "A juventude deve ouvir mais os mais velhos, ou eles é que devem se abrir aos mais novos?" ] },
+ { u: "https://www.citador.pt/poemas/a-palavra-carlos-drummond-de-andrade", a: "X", t: "A Palavra", o: "A Paixão Medida · Carlos Drummond de Andrade", tema: "palavra essencial", p: [
+   "Existe alguma palavra capaz de resumir o mundo?",
+   "Compreendemos melhor a vida pelas palavras ou pelo silêncio?",
+   "Os dicionários ainda nos ajudam a encontrar o que realmente procuramos?" ] },
+ { u: "https://www.citador.pt/poemas/deus-triste-carlos-drummond-de-andrade", a: "X", t: "Deus Triste", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "tristeza divina", p: [
+   "Se Deus também sente tristeza, nossa dor fica mais compreensível?",
+   "A tristeza humana nasce de Deus ou é só nossa?",
+   "Dá para ser feliz sabendo que o divino também sofre?" ] },
+ { u: "https://www.citador.pt/poemas/dois-rumos-carlos-drummond-de-andrade", a: "X", t: "Dois Rumos", o: "Boitempo · Carlos Drummond de Andrade", tema: "mentira como defesa", p: [
+   "Mentir de vez em quando é diferente de fazer da mentira um hábito?",
+   "Uma mentira pode proteger alguém num mundo injusto?",
+   "É possível encontrar uma verdade própria vivendo de aparências?" ] },
+ { u: "https://www.citador.pt/poemas/qualquer-tempo-carlos-drummond-de-andrade", a: "X", t: "Qualquer Tempo", o: "A Falta que Ama · Carlos Drummond de Andrade", tema: "tempo, morte e sonho", p: [
+   "Você vê a morte e o nascimento como partes do mesmo ciclo?",
+   "O tempo é inimigo ou aliado de quem sonha?",
+   "Vale sonhar sabendo que nunca há tempo suficiente?" ] },
+ { u: "https://www.citador.pt/poemas/quero-me-casar-carlos-drummond-de-andrade", a: "X", t: "Quero me Casar", o: "Alguma Poesia · Carlos Drummond de Andrade", tema: "pressa de amar", p: [
+   "Que tipo de noiva o eu lírico imagina, e o que isso revela sobre ele?",
+   "Por que casar no ar ou no mar soa tão estranho, e o que isso sugere?",
+   "A pressa do amor é romântica ou também angustiante?" ] },
+ { u: "https://www.citador.pt/poemas/tu-eu-carlos-drummond-de-andrade", a: "X", t: "Tu? Eu?", o: "A Falta que Ama · Carlos Drummond de Andrade", tema: "vida sem consciência", p: [
+   "Viver sem sentir é viver de fato?",
+   "Você preferiria morrer conformado ou informado?",
+   "Quem é o verdadeiro defensor da nossa vida: a razão, o medo ou o amor?" ] },
+ { u: "https://www.citador.pt/poemas/duracao-carlos-drummond-de-andrade", a: "X", t: "Duração", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "tempo e permanência", p: [
+   "O tempo passa ou permanece?",
+   "Relembrar o passado é uma forma de continuar nele?",
+   "É possível viver sem a ânsia de se prender?" ] },
+ { u: "https://www.citador.pt/poemas/destruicao-carlos-drummond-de-andrade", a: "X", t: "Destruição", o: "Lição de Coisas · Carlos Drummond de Andrade", tema: "amor que fere", p: [
+   "O amor pode ferir alguém tanto quanto um inimigo?",
+   "Até que ponto a paixão nos faz perder a identidade?",
+   "O que dói mais: a presença de quem amamos ou a ausência?" ] },
+ { u: "https://www.citador.pt/poemas/confissao-carlos-drummond-de-andrade", a: "X", t: "Confissão", o: "As Impurezas do Branco · Carlos Drummond de Andrade", tema: "contradição humana", p: [
+   "Duvidar das próprias convicções é sinal de sabedoria ou de fraqueza?",
+   "A contradição faz parte da identidade ou é algo a corrigir?",
+   "Razão e emoção podem coexistir sem conflito?" ] },
+ { u: "https://www.citador.pt/poemas/briga-carlos-drummond-de-andrade", a: "X", t: "Briga", o: "Boitempo · Carlos Drummond de Andrade", tema: "honra numa luta", p: [
+   "Uma luta pode ter honra?",
+   "Quando a violência deixa de ser justificável?",
+   "Apanhar diminui alguém?" ] },
+ { u: "https://www.citador.pt/poemas/o-deus-mal-informado-carlos-drummond-de-andrade", a: "X", t: "O Deus Mal Informado", o: "A Falta que Ama · Carlos Drummond de Andrade", tema: "rastro do divino", p: [
+   "Um deus pode estar mal informado sobre os seres humanos?",
+   "Seguir um rastro sem saber o destino vale mais do que chegar a algum lugar?",
+   "Somos feitos mais de possibilidades ou de caminhos já percorridos?" ] },
+];
+
+/* Rotação nova (a partir de 18/11/2026): todos os autores intercalados. A rotação antiga (POEMS) segue valendo para as datas anteriores. */
+var BASE_ALL = (function () {
+  var order = ["B", "P", "A", "C", "M", "K", "R", "S", "L", "H", "D", "F", "U", "J", "T", "V", "G", "Q", "Z", "O", "W", "E", "N", "Y"], groups = {}, out = [], any = true, all = POEMS.concat(NEW_POEMS, NEW_POEMS2);
+  order.forEach(function (k) { groups[k] = all.filter(function (x) { return x.a === k; }); });
+  while (any) {
+    any = false;
+    order.forEach(function (k) { if (groups[k].length) { out.push(groups[k].shift()); any = true; } });
+  }
+  return out;
+})();
+
+/* Drummond entra a partir de 10/12/2026. As 22 primeiras posições (18/11 a 09/12) ficam como estavam; no resto, um poema dele a cada dois. */
+var POEMS_ALL = (function () {
+  var shown = BASE_ALL.slice(0, 22), rest = BASE_ALL.slice(22), d = NEW_POEMS3.slice(), out = shown.slice(), n = 0;
+  while (rest.length || d.length) {
+    if (rest.length) { out.push(rest.shift()); n++; }
+    if (rest.length) { out.push(rest.shift()); n++; }
+    if (d.length) out.push(d.shift());
+  }
+  return out;
+})();
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+var DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+var DIAS_LONGO = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+var EPOCH = Date.UTC(2026, 0, 1);
+
+function dayNum(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000); }
+/* Poemas escolhidos a dedo para uma data específica; não entram na rotação. */
+var SPECIALS = {
+  986: { id: 986, a: "K", t: "Se eu morrer novo", o: "Poemas de Alberto Caeiro", tema: "morte e legado", p: [
+    "O poeta pede que ninguém se aflija por ele se morrer cedo. Como encarar a morte sem lamento: serenidade ou negação?",
+    "Segundo o poema, versos belos não podem ficar sem ser impressos: as raízes ficam sob a terra, mas as flores nascem à vista. Uma obra só existe quando é compartilhada?",
+    "Ele se descreve como uma criança que brincava, ligada à natureza como o sol e a água. Que imagem de si ele quer deixar, e que imagem vocês deixariam?" ] }
+};
+var CUTOVER = Math.round((Date.UTC(2026, 10, 18) - EPOCH) / 86400000);
+var OVERRIDES = { "2026-11-17": 986 };
+function poemFor(d) {
+  var k = toKey(d);
+  if (OVERRIDES[k] && SPECIALS[OVERRIDES[k]]) return SPECIALS[OVERRIDES[k]];
+  var dn = dayNum(d);
+  if (dn < CUTOVER) { var n = POEMS.length; return POEMS[((dn % n) + n) % n]; }
+  return POEMS_ALL[(dn - CUTOVER) % POEMS_ALL.length];
+}
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function toKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fromKey(k) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function longDate(d) { return cap(DIAS_LONGO[d.getDay()]) + ", " + d.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }); }
+function linkFor(p) { return p.u || ("http://arquivopessoa.net/textos/" + p.id); }
+
+var realToday = new Date(); realToday = new Date(realToday.getFullYear(), realToday.getMonth(), realToday.getDate());
+var selected = realToday, current = null;
+
+function render() {
+  var p = poemFor(selected); current = p;
+  var isToday = toKey(selected) === toKey(realToday);
+  $("dateLabel").textContent = longDate(selected) + (isToday ? " · hoje" : "");
+  $("edNum").textContent = "Edição nº " + (dayNum(selected) + 1);
+  $("today").className = "nbtn" + (isToday ? " on" : "");
+  $("next").hidden = isToday;
+  $("lead").innerHTML =
+    '<p class="kicker">' + esc(p.tema) + '</p>' +
+    '<h2>' + esc(p.t) + '</h2>' +
+    '<p class="deck">' + esc(p.o) + '</p>' +
+    '<p class="byline">Por <b>' + esc(AUTORES[p.a]) + '</b></p>' +
+    '<div class="actions">' +
+      '<a class="btn primary" href="' + linkFor(p) + '" target="_blank" rel="noopener">Ler o poema na íntegra</a>' +
+      '<button class="btn ghost" type="button" id="copyBtn">Copiar roteiro</button>' +
+    '</div>' +
+    '<p class="note" id="copyNote" role="status"></p>' +
+    '<section class="debate"><h3>Três pontos em debate</h3><div class="cols">' +
+      p.p.map(function (x, i) { return '<article><span class="n">' + (i + 1) + '</span><p>' + esc(x) + '</p></article>'; }).join("") +
+    '</div></section>';
+  $("copyBtn").addEventListener("click", copyScript);
+
+  var html = "";
+  for (var i = 1; i <= 7; i++) {
+    var d = addDays(realToday, -i), q = poemFor(d);
+    html += '<li><button type="button" data-k="' + toKey(d) + '"' + (toKey(d) === toKey(selected) ? ' aria-current="true"' : '') + '>' +
+      '<span class="d">' + DIAS[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '</span>' +
+      '<span class="t">' + esc(q.t) + '</span>' +
+      '<span class="a">' + esc(AUTORES[q.a]) + '</span></button></li>';
+  }
+  $("menu").innerHTML = html;
+  Array.prototype.forEach.call($("menu").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      go(fromKey(b.getAttribute("data-k")));
+      if ($("archive").classList.contains("open")) setMenu(false);
+      window.scrollTo(0, 0);
+    });
+  });
+}
+
+function clamp(d) { return d.getTime() > realToday.getTime() ? realToday : d; }
+
+function setMenu(open) {
+  $("archive").classList.toggle("open", open);
+  $("scrim").classList.toggle("show", open);
+  $("openMenu").setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) { try { $("closeMenu").focus(); } catch (e) {} } else { try { $("openMenu").focus(); } catch (e) {} }
+}
+
+function go(d) {
+  if (!d) return;
+  selected = clamp(d);
+  try { history.replaceState(null, "", "#" + toKey(d)); } catch (e) { try { location.hash = toKey(d); } catch (e2) {} }
+  render();
+}
+
+function copyScript() {
+  var p = current;
+  var txt = "Poesia do Dia, " + longDate(selected) + "\n" + p.t + ", " + AUTORES[p.a] + "\nLer: " + linkFor(p) + "\n\nTrês pontos em debate:\n" +
+    p.p.map(function (q, i) { return (i + 1) + ". " + q; }).join("\n");
+  var note = $("copyNote");
+  function ok() { note.textContent = "Roteiro copiado. Cole no grupo."; }
+  function fail() { note.textContent = "Não foi possível copiar. Selecione o texto e copie manualmente."; }
+  try { navigator.clipboard.writeText(txt).then(ok, fail); } catch (e) { fail(); }
+}
+
+$("openMenu").addEventListener("click", function () { setMenu(true); });
+$("closeMenu").addEventListener("click", function () { setMenu(false); });
+$("scrim").addEventListener("click", function () { setMenu(false); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("archive").classList.contains("open")) setMenu(false); });
+$("prev").addEventListener("click", function () { go(addDays(selected, -1)); });
+$("next").addEventListener("click", function () { go(addDays(selected, 1)); });
+$("today").addEventListener("click", function () { go(realToday); });
+window.addEventListener("hashchange", function () { var d = fromKey((location.hash || "").replace("#", "")); if (d) { selected = clamp(d); render(); } });
+
+/* Tema: segue o sistema por padrão; o botão força a versão clara ou escura. */
+function systemDark() { try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } }
+function currentTheme() { return document.documentElement.getAttribute("data-theme") || (systemDark() ? "dark" : "light"); }
+function paintThemeBtn() { $("theme").textContent = currentTheme() === "dark" ? "Versão clara" : "Versão escura"; }
+try { var saved = localStorage.getItem("pd-theme"); if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved); } catch (e) {}
+$("theme").addEventListener("click", function () {
+  var next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("pd-theme", next); } catch (e) {}
+  paintThemeBtn();
+});
+paintThemeBtn();
+
+var start = fromKey((location.hash || "").replace("#", ""));
+if (start) selected = clamp(start);
+render();
+</script>
+</body>
+</html>
